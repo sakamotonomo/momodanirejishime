@@ -269,6 +269,9 @@ function App() {
           <button className={tab === "report" ? "tab on" : "tab"} onClick={() => setTab("report")}>
             日報
           </button>
+          <button className={tab === "manual" ? "tab on" : "tab"} onClick={() => setTab("manual")}>
+            手順
+          </button>
         </nav>
       </header>
 
@@ -527,6 +530,8 @@ function App() {
             保存したデータはこの端末のこのアプリ内にだけ残ります。
           </p>
         </main>
+      ) : tab === "manual" ? (
+        <Manual onStart={() => setTab("input")} />
       ) : (
         <main className="wrap">
           <div className="actions no-print">
@@ -788,6 +793,182 @@ function App() {
   );
 }
 
+function Step({ n, title, children, kind }) {
+  return (
+    <div className={kind ? "fstep " + kind : "fstep"}>
+      <div className="fhead">
+        <span className="fnum">{n}</span>
+        <span className="ftitle">{title}</span>
+      </div>
+      {children && <div className="fbody">{children}</div>}
+    </div>
+  );
+}
+
+function Manual({ onStart }) {
+  return (
+    <main className="wrap manual">
+      <section className="card">
+        <h2>レジ締めの手順</h2>
+        <p className="mlead">
+          上から順に進めてください。<b>赤い枠</b>がついている欄が、毎日入れるところです。
+          赤枠以外は、空のままでも日報はできます。
+        </p>
+        <button className="primary" onClick={onStart}>
+          入力をはじめる
+        </button>
+      </section>
+
+      <div className="flow">
+        <Step n="1" title="親機から点検レシートを取る">
+          <p>3台ぶんがまとまって出ます。1台ずつ集めたり、足し算したりする必要はありません。</p>
+          <table className="mt">
+            <tbody>
+              <tr>
+                <th>取引別点検</th>
+                <td>総売上・客数・クレジット・電子マネーなど</td>
+              </tr>
+              <tr>
+                <th>部門別点検</th>
+                <td>商品ごとの売上。レジ袋もここ</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="warn">精算（締め）レシートとは別のものです。</p>
+        </Step>
+
+        <Step n="2" title="お金を数える">
+          <table className="mt">
+            <tbody>
+              <tr>
+                <th>札束</th>
+                <td>金額の合計</td>
+              </tr>
+              <tr>
+                <th>端数の小銭</th>
+                <td>レジ❶❷❸ごとの金額</td>
+              </tr>
+              <tr>
+                <th>棒金</th>
+                <td>本数（金額はアプリが計算）</td>
+              </tr>
+            </tbody>
+          </table>
+        </Step>
+
+        <Step n="3" title="この日の情報を入れる">
+          <p>営業日と天候（晴・曇り・雨）をえらびます。</p>
+        </Step>
+
+        <Step n="4" title="レシートの数値を入れる">
+          <p>取引別点検のレシートを見ながら入れます。名前が少し違う欄があります。</p>
+          <table className="mt">
+            <tbody>
+              <tr>
+                <th>総売上</th>
+                <td>レシート総売上（税込）</td>
+              </tr>
+              <tr>
+                <th>電子マネー</th>
+                <td>ICOCA</td>
+              </tr>
+              <tr>
+                <th>ペイペイ</th>
+                <td>PayPay（QR）</td>
+              </tr>
+              <tr>
+                <th>オフラインクレジット</th>
+                <td>オフライン</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="warn">
+            「純売上」「割引前売上高」ではなく<b>総売上</b>です。
+            ポイントカードは<b>現物の枚数</b>をそのまま数えて入れます。
+          </p>
+        </Step>
+
+        <Step n="5" title="袋の売上を入れる">
+          <p>
+            部門別点検の <b>「9998 レジ袋」</b> の金額を、袋売上（税込）に入れます。
+            点数ではなく金額です。
+          </p>
+        </Step>
+
+        <Step n="6" title="数えたお金を入れる">
+          <p>札束金額・端数の小銭（レジ❶❷❸）・棒金の本数を入れます。</p>
+        </Step>
+
+        <Step n="7" title="差額を確かめる" kind="fork">
+          <div className="branch">
+            <div className="bcol ok">
+              <div className="btag">緑</div>
+              <div className="bmsg">許容範囲です</div>
+              <div className="bdo">そのまま 8 へ</div>
+            </div>
+            <div className="bcol ng">
+              <div className="btag">赤</div>
+              <div className="bmsg">1,000円以上ずれています</div>
+              <div className="bdo">
+                <ol>
+                  <li>床に落ちてないか確認</li>
+                  <li>硬貨ケースの中を確認</li>
+                  <li>2回以上数え直し</li>
+                </ol>
+                <span className="back">→ 2 に戻る</span>
+              </div>
+            </div>
+          </div>
+          <p className="warn">
+            数え直しても合わないときは、そのまま進めてかまいません。備考に理由を書いてください。
+          </p>
+        </Step>
+
+        <Step n="8" title="残りの欄を入れる">
+          <p>振込分・昨年の実績・勤務状況・記入者・備考。わかる分だけでかまいません。</p>
+          <p className="warn">釣り銭準備金 300,000円 は変えないでください。</p>
+        </Step>
+
+        <Step n="9" title="「保存する」を押す">
+          <p className="warn">押さずに閉じると、入力した数字は消えます。</p>
+        </Step>
+
+        <Step n="10" title="日報を印刷して提出する" kind="last">
+          <p>「日報を見る」→「印刷する」（A4・縦）。点検レシートとセットで本社へ提出します。</p>
+        </Step>
+      </div>
+
+      <section className="card">
+        <h2>困ったとき</h2>
+        <table className="mt">
+          <tbody>
+            <tr>
+              <th>画面が白いまま</th>
+              <td>下に引っぱって再読み込み</td>
+            </tr>
+            <tr>
+              <th>前の日の数字が残っている</th>
+              <td>「新規作成」を押す</td>
+            </tr>
+            <tr>
+              <th>前に保存した日を見たい</th>
+              <td>「保存した日を開く」から日付をえらぶ</td>
+            </tr>
+            <tr>
+              <th>数え直しても合わない</th>
+              <td>店長に連絡</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="warn">
+          データはこの端末の中にだけ残ります。履歴やサイトデータを消すと、保存した日報も消えます。
+          印刷した紙を残す運用を続けてください。
+        </p>
+      </section>
+    </main>
+  );
+}
+
 function cellStaff(s) {
   if (!s || (!s.name && !s.from && !s.to)) return "（　　〜　　）";
   return `${s.name}（${s.from || "　"}〜${s.to || "　"}）`;
@@ -964,10 +1145,52 @@ const CSS = `
 .memoc{height:24px}
 .memoc.r{text-align:right;font-size:10px}
 
+/* ── 手順（フローチャート）── */
+.mlead{margin:0 0 12px;font-size:13.5px;line-height:1.9;color:var(--ink)}
+.mlead b{color:var(--red)}
+.flow{margin:0 0 12px}
+.fstep{position:relative;background:var(--card);border:1px solid var(--rule);
+  border-left:4px solid var(--green);border-radius:10px;padding:12px 14px;margin:0 0 30px}
+.fstep::after{content:"";position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);
+  width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+  border-top:13px solid var(--green);opacity:.5}
+.fstep.last{margin-bottom:12px}
+.fstep.last::after{display:none}
+.fstep.fork{border-left-color:var(--gold)}
+.fhead{display:flex;align-items:center;gap:10px}
+.fnum{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:14px;font-weight:700}
+.fstep.fork .fnum{background:var(--gold)}
+.ftitle{font-size:15px;font-weight:700;color:var(--ink);line-height:1.4}
+.fbody{margin:10px 0 0 38px}
+.fbody p{margin:0 0 8px;font-size:13px;line-height:1.8;color:var(--ink2)}
+.fbody p:last-child{margin-bottom:0}
+.fbody b{color:var(--ink)}
+.mt{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 0 8px}
+.mt th,.mt td{border:1px solid var(--rule);padding:6px 9px;text-align:left;vertical-align:top}
+.mt th{width:42%;background:#faf8f4;font-weight:600;color:var(--ink);white-space:nowrap}
+.mt td{color:var(--ink2)}
+.warn{font-size:12.5px;line-height:1.8;color:var(--red)!important;
+  background:var(--redbg);border-radius:6px;padding:8px 10px;margin:8px 0 0!important}
+.warn b{color:var(--red)}
+.branch{display:grid;gap:10px;margin:0 0 8px}
+@media(min-width:620px){.branch{grid-template-columns:1fr 1fr}}
+.bcol{border-radius:8px;padding:10px 12px}
+.bcol.ok{background:var(--okbg);border:1px solid var(--greenlt)}
+.bcol.ng{background:var(--ngbg);border:1px solid #f0cdc9}
+.btag{font-size:11px;font-weight:700;letter-spacing:.1em}
+.bcol.ok .btag{color:var(--ok)}
+.bcol.ng .btag{color:var(--red)}
+.bmsg{font-size:14px;font-weight:700;margin:2px 0 6px;color:var(--ink)}
+.bdo{font-size:12.5px;line-height:1.8;color:var(--ink2)}
+.bdo ol{margin:0;padding-left:1.3em}
+.back{display:inline-block;margin-top:6px;font-weight:700;color:var(--red)}
+
 @media(max-width:560px){
   .grid2{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr}
   .wrap{padding:12px 10px 60px}
+  .mt th{width:38%;white-space:normal}
 }
 @media print{
   .no-print{display:none!important}
